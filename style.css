@@ -69,7 +69,13 @@ html.open,html.open body{overflow:hidden}
 .intro:not(.opening):not([data-go]) .intro-q{transition:opacity .8s ease .5s}
 
 /* header */
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;background:var(--night);padding:8px clamp(16px,4vw,56px)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;background:var(--night);padding:8px clamp(16px,4vw,56px);transition:background-color .45s ease,color .45s ease}
+.top:not(.on){background:var(--paper);color:var(--night)}
+.top-logo{transition:opacity .35s ease,visibility .35s}
+.top:not(.on) .top-logo{opacity:0;visibility:hidden}
+.top .btn{transition:transform .16s var(--out),background-color .45s ease,color .45s ease}
+.top:not(.on) .btn{background:var(--night);color:#fff}
+.top:not(.on) :focus-visible{outline-color:var(--night)}
 .top-logo img{height:54px;width:auto}
 .top nav{display:flex;align-items:center;gap:clamp(14px,2.6vw,34px)}
 .top nav a:not(.btn){text-decoration:none;padding:10px 0}
@@ -77,27 +83,35 @@ html.open,html.open body{overflow:hidden}
 
 /* hero */
 .hero{padding:clamp(10px,2vw,24px) 0 clamp(36px,5vw,72px);overflow:hidden}
-.hero-stage{width:min(92vw,calc((100svh - 330px)*1.9),1120px);min-width:min(92vw,520px);aspect-ratio:1235/652;margin:0 auto;cursor:grab;touch-action:pan-y}
+.hero-stage{width:min(92vw,calc((100svh - 392px)*1.9),1120px);min-width:min(92vw,520px);aspect-ratio:1235/652;margin:0 auto;cursor:grab;touch-action:pan-y}
 .hero-stage:active{cursor:grabbing}
 .hero-info{text-align:center;margin-top:clamp(14px,2vw,26px)}
 .hero-date{font-weight:900;font-style:italic;font-size:clamp(40px,5vw,76px);line-height:.95;letter-spacing:-.025em}
 #heroLine{font-size:clamp(20px,1.8vw,24px);line-height:1.35;margin:10px 0 24px}
+.crowd{overflow:hidden}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.crowd img{animation:drift linear both;animation-timeline:view()}}}
+@keyframes drift{from{transform:scale(1.14)}to{transform:scale(1)}}
 .crowd img{width:100%;height:clamp(300px,56vw,740px);object-fit:cover;object-position:50% 70%}
 
 /* agenda */
 .agenda{padding:clamp(72px,9vw,130px) 0}
 .agenda .big{color:var(--blue)}
 .dates{list-style:none;margin:clamp(32px,4vw,56px) 0 0;padding:0}
-.dates li{display:grid;grid-template-columns:clamp(240px,28vw,380px) 1fr auto;gap:14px clamp(20px,4vw,56px);align-items:start}
-.dates time{font-weight:900;font-style:italic;font-size:clamp(60px,6.6vw,96px);line-height:.86;letter-spacing:-.03em;white-space:nowrap}
+.dates li{display:grid}
+.dates:not(.past)>li{grid-template-columns:1.1fr .9fr;grid-template-areas:"t w" "b w";gap:22px clamp(28px,5vw,80px);align-items:start}
+.dates:not(.past)>li+li{margin-top:clamp(56px,7vw,96px)}
+.dates:not(.past)>li>time{grid-area:t}.dates:not(.past)>li>div{grid-area:b}
+.dates time{font-weight:900;font-style:italic;font-size:clamp(84px,11vw,164px);line-height:.82;letter-spacing:-.035em;white-space:nowrap;margin-left:-.03em}
 .dates h3{margin:0 0 8px;font-weight:600;font-size:clamp(26px,2.4vw,34px);line-height:1.1}
+.dates .btn{margin-top:18px}
 .dates p{line-height:1.45}
-.dates .who{margin-top:12px;font-weight:600}
+.who{grid-area:w;align-self:end;display:grid;gap:.16em;font-weight:900;font-style:italic;font-size:clamp(38px,4.6vw,68px);line-height:1;letter-spacing:-.025em;white-space:nowrap}
+.who li{display:block}
 .dates .more{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px;color:var(--haze)}
 .dates .more a{padding:8px 0}
 .dates.past{margin-top:clamp(48px,6vw,80px);color:var(--haze)}
-.dates.past li{padding:9px 0;align-items:baseline}
-.dates.past time{font-size:26px}
+.dates.past li{grid-template-columns:110px 1fr;padding:9px 0;align-items:baseline}
+.dates.past time{font-size:26px;margin:0;line-height:1}
 .dates.past h3{font-size:19px;margin:0}
 
 /* list */
@@ -130,8 +144,8 @@ form .btn{min-height:60px}
 .foot-in{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
 
 @media(max-width:800px){
- .dates:not(.past) li{grid-template-columns:1fr}
- .dates.past li{grid-template-columns:84px 1fr}
+ .dates:not(.past)>li{grid-template-columns:1fr;grid-template-areas:"t" "w" "b";gap:26px}
+ .dates .btn{width:100%}
  .grid{grid-template-columns:repeat(2,1fr)}
  form .btn{flex:1 1 100%}
 }

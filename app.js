@@ -2,7 +2,7 @@
 const EVENT = { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', dm: 'Fri 18 Dec' };
 /* Agenda: add a line per Dale Reggaeton night. When "end" passes, it moves to the past list by itself. "link" is optional. */
 const AGENDA = [
-  { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: 'Casanova, Diego Alviarez, Caribbean Jay', link: '#list', cta: 'Guest list' },
+  { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: ['Casanova', 'Diego Alviarez', 'Caribbean Jay'], link: '#list', cta: 'Get on the guest list' },
   { start: '2026-10-31T23:00:00+01:00', end: '2026-11-01T03:00:00+01:00', name: 'Día de los Muertos', where: 'De Kroon, Amsterdam' },
   { start: '2026-10-30T22:00:00+01:00', end: '2026-10-31T03:00:00+01:00', name: 'Un Halloween Sin Ti', where: 'De Kroon, Amsterdam' }];
 const PHOTOS = [['02', 'Hands up on the dance floor'], ['05', 'Friends smiling in purple light'], ['09', 'Gold confetti over the crowd'], ['10', 'Packed floor in red light'], ['06', 'Silhouettes with hands up'], ['01', 'Blue light over a full room']];
@@ -123,6 +123,7 @@ hs.addEventListener('pointerdown', e => { if (HL.grab(...at(e))) hs.setPointerCa
 hs.addEventListener('pointermove', e => HL.move(...at(e), e.pointerType === 'mouse' && !HL.drag));
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => hs.addEventListener(n, () => HL.drop()));
 new IntersectionObserver(([x]) => { heroSeen = x.isIntersecting; }).observe(hs);
+new IntersectionObserver(([x]) => $('bar').classList.toggle('on', !x.isIntersecting), { rootMargin: '-72px 0px 0px' }).observe(hs);   // the small logo appears once the big one is gone
 
 /* ---------- one loop for everything ---------- */
 let prev = performance.now();
@@ -149,10 +150,11 @@ if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textConte
     const li = el('li'), tm = el('time', short(e.start)), box = el('div'); tm.dateTime = e.start;
     box.append(el('h3', e.name)); li.append(tm, box);
     if (past) { box.append(el('p', e.where)); return li; }
-    box.append(el('p', `${part(e.start, { weekday: 'long' })}, ${hour(e.start)} to ${hour(e.end)}`), el('p', e.where)); if (e.lineup) box.append(el('p', e.lineup, 'who'));
+    box.append(el('p', `${part(e.start, { weekday: 'long' })}, ${hour(e.start)} to ${hour(e.end)}`), el('p', e.where));
     const cal = link('Add to calendar', ics(e)); cal.download = `dale-reggaeton-${e.start.slice(0, 10)}.ics`;
     const more = el('p', '', 'more'); more.append(cal, link('Open in Maps', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.where))); box.append(more);
-    if (e.link) li.append(link(e.cta || 'More info', e.link, 'btn btn-blue'));
+    if (e.link) box.append(link(e.cta || 'More info', e.link, 'btn btn-blue'));
+    if (e.lineup) { const ul = el('ul', '', 'who'); ul.setAttribute('aria-label', 'DJs'); e.lineup.forEach(n => ul.append(el('li', n))); li.append(ul); }
     return li;
   };
   const by = (a, b) => new Date(a.start) - new Date(b.start), up = AGENDA.filter(e => new Date(e.end) > Date.now()).sort(by), past = AGENDA.filter(e => new Date(e.end) <= Date.now()).sort(by).reverse();
@@ -188,4 +190,7 @@ paint(); heroSize();
 /* wait for the letters (2 s at most) so the opening never starts half empty */
 const ready = Promise.all(L.ls.flatMap(l => l.el.map(e => e.decode().catch(() => {}))));
 $('site').inert = true; intro.hidden = false; intro.classList.add('opening');
-Promise.race([ready, new Promise(r => setTimeout(r, 2000))]).then(() => { intro.classList.remove('opening'); openIntro(true); prev = performance.now(); requestAnimationFrame(frame); });
+/* a shared link such as /#list goes straight to that part, without the intro */
+const direct = /^#(list|agenda|photos)$/.test(location.hash) && (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
+if (direct) { apply(store.get()); $('site').inert = false; intro.hidden = true; intro.classList.remove('opening'); prev = performance.now(); requestAnimationFrame(frame); $(location.hash.slice(1)).scrollIntoView(); }
+else Promise.race([ready, new Promise(r => setTimeout(r, 2000))]).then(() => { intro.classList.remove('opening'); openIntro(true); prev = performance.now(); requestAnimationFrame(frame); });
