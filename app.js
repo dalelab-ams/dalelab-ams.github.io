@@ -4,7 +4,7 @@ const EVENT = { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01
 const LIST_API = 'https://script.google.com/macros/s/AKfycbxdINsl_jki9W-S4Poqc4QwKYZePbRM4VitIfh5ojUYjz_Jb1cX12OHZ9Lg0VIiARRqLQ/exec';
 /* Agenda: add a line per Dale Reggaeton night. When "end" passes, it moves to the past list by itself. "link" is optional. */
 const AGENDA = [
-  { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: ['Casanova', 'Diego Alviarez', 'Caribbean Jay'], link: '#list', cta: 'Get on the guest list' },
+  { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: ['Casanova', 'Diego Alviarez', 'Caribbean Jay'], link: 'https://es.ra.co/events/2600173', cta: 'Buy tickets' },
   { start: '2026-10-31T23:00:00+01:00', end: '2026-11-01T03:00:00+01:00', name: 'Día de los Muertos', where: 'De Kroon, Amsterdam' },
   { start: '2026-10-30T22:00:00+01:00', end: '2026-10-31T03:00:00+01:00', name: 'Un Halloween Sin Ti', where: 'De Kroon, Amsterdam' }];
 const PHOTOS = [['02', 'Hands up on the dance floor'], ['05', 'Friends smiling in purple light'], ['09', 'Gold confetti over the crowd'], ['10', 'Packed floor in red light'], ['06', 'Silhouettes with hands up'], ['01', 'Blue light over a full room']];
@@ -136,7 +136,7 @@ addEventListener('resize', () => { if (state === 'opening') { size(); endOpening
 
 /* ---------- page ---------- */
 $('yr').textContent = new Date().getFullYear();
-if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textContent = 'Follow @dalereggaetoneu for the next one.'; $('list').hidden = true; document.querySelectorAll('a[href="#list"]').forEach(a => { a.hidden = true; }); }
+if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textContent = 'Follow @dalereggaetoneu for the next one.'; $('list').hidden = true; document.querySelectorAll('a[href="#list"]').forEach(a => { a.hidden = true; }); $('tix').hidden = true; }
 
 /* ---------- agenda ---------- */
 (() => {
