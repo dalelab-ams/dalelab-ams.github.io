@@ -73,6 +73,8 @@ async function read(data) {
     if (r.ok) show('si', 'Adelante', r.name, crew(r.people));
     else if (r.error === 'ya') show('ya', 'Ya entró', r.name, (r.time ? 'A las ' + r.time + '. ' : '') + crew(r.people));
     else if (r.error === 'otra') show('no', 'Otra fiesta', r.name, 'Es para ' + r.event);
+    else if (r.error === 'pendiente') show('no', 'Sin aprobar', r.name, 'Todavía no le has dado el OK. Son ' + crew(r.people) + '.');
+    else if (r.error === 'rechazado') show('no', 'No aprobado', r.name, 'Lo quitaste de la lista.');
     else if (r.error === 'no esta') show('no', 'No está', '', 'Este QR no está en la lista.');
     else if (r.error === 'llave') show('no', 'Enlace viejo', '', 'Abre otra vez el escáner desde el panel.');
     else throw 0;

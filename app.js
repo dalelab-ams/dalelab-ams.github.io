@@ -69,7 +69,7 @@ async function save() {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
   try {   // text/plain keeps it a simple request, which is what Apps Script accepts
     const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: stop.signal, body: JSON.stringify({ event: EVENT.name, name: nameI.value.trim(), people, contact: contactI.value.trim(), news: form.news.checked, web: form.web.value }) });
-    const d = await res.json(); return d.ok === true ? d : null;
+    const d = await res.json(); return d.ok === true || ['repetido', 'completa', 'cerrada'].includes(d.error) ? d : null;
   } catch { return null; } finally { clearTimeout(timer); }
 }
 form.addEventListener('submit', async e => {
@@ -83,13 +83,18 @@ form.addEventListener('submit', async e => {
   const ok = await save(), who = nameI.value.trim();
   busy = false; sendB.disabled = false; sendB.textContent = 'Put me on the list';
   if (!ok) return byDM('We could not save it just now. ');
-  const t = { event: EVENT.name, who, crew: crew(), code: ok.code || '' };
+  if (!ok.ok) return bad({ repetido: 'That contact is already signed up. Lost your code? Send us a DM and we will send it again.', completa: 'The guest list is full. You can still buy a ticket.', cerrada: 'The guest list is closed. You can still buy a ticket.' }[ok.error], contactI);
+  const t = { event: EVENT.name, who, crew: crew(), code: ok.code || '', ref: ok.ref || '' };
   try { localStorage.setItem('dr-list', JSON.stringify(t)); } catch {}
   done(t); $('done').focus({ preventScroll: true }); $('done').scrollIntoView({ block: 'center' });
 });
 function done(t) {
   const qr = t.code && window.qrcode ? ticket(t) : '';
   $('doneT').textContent = 'You are on the list'; $('doneP').textContent = `${t.who}, ${t.crew}. ${EVENT.dm}, Club Royal. ` + (qr ? 'Take a screenshot and show this code at the door.' : 'Say your name at the door.');
+  if (t.ref) {   // waiting for approval: the code only shows up on their personal page once approved
+    $('doneT').textContent = 'Request sent'; $('doneP').textContent = `${t.who}, ${t.crew}. ${EVENT.dm}, Club Royal. We check every name. Your QR code shows up here once you are approved: `;
+    const a = document.createElement('a'); a.href = 'https://novatv.github.io/eventos/#t=' + t.ref; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'see my code'; $('doneP').append(a);
+  }
   $('qr').hidden = !qr; if (qr) { $('qr').src = qr; $('qr').alt = `QR code for ${t.who}, ${t.crew}`; }
   form.hidden = true; $('small').hidden = true; $('done').hidden = false;
 }
