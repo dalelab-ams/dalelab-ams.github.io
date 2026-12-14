@@ -1,5 +1,7 @@
 /* ===== EDIT HERE for the next party ===== */
-const EVENT = { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', dm: 'Fri 18 Dec' };
+const EVENT = { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', dm: 'Fri 18 Dec', name: '2026-12-18 Club Royal' };
+/* Address of the Google Sheet that stores the guest list. Empty = the visitor sends the message by Instagram. */
+const LIST_API = '';
 /* Agenda: add a line per Dale Reggaeton night. When "end" passes, it moves to the past list by itself. "link" is optional. */
 const AGENDA = [
   { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: ['Casanova', 'Diego Alviarez', 'Caribbean Jay'], link: '#list', cta: 'Get on the guest list' },
@@ -83,8 +85,8 @@ function openIntro(first) {
   if (first === true && !still) startOpening();
   intro.focus({ preventScroll: true });
 }
-function closeIntro(side) {
-  apply(side); $('site').inert = false; root.classList.remove('open'); intro.classList.add('out');
+function closeIntro() {
+  $('site').inert = false; root.classList.remove('open'); intro.classList.add('out');
   setTimeout(() => { intro.hidden = true; intro.classList.remove('opening'); state = 'off'; }, still ? 320 : 820); $('heroTitle').focus({ preventScroll: true });
 }
 function choose(side) {
@@ -92,7 +94,7 @@ function choose(side) {
   const k = side === 'old' ? 'd' : 'r'; setCrown(k); store.set(side); state = 'go'; intro.dataset.go = side; $('verdict').textContent = SIDES[side];
   const g = G[k]; g.s = Math.min(S * 1.5, W * (k === 'd' ? .72 : .88) / B[k].w, H * .42 / B[k].h); g.x = W / 2; g.y = H * .46; g.a = 0;
   L.ls.forEach(l => { if (l.g !== k && l.g !== 'crown') l.el.forEach(e => { e.style.transition = 'opacity .45s ease'; e.style.opacity = 0; }); });
-  setTimeout(() => closeIntro(side), still ? 900 : 2000);
+  setTimeout(() => closeIntro(), still ? 900 : 2000);
 }
 for (const k of ['d', 'r']) {
   const b = pick[k], side = b.dataset.side;
@@ -105,11 +107,9 @@ for (const k of ['d', 'r']) {
 }
 intro.addEventListener('pointermove', e => L.move(e.clientX, e.clientY, e.pointerType === 'mouse' && !L.drag));
 intro.addEventListener('pointerleave', () => { if (!L.drag) L.pointer = null; });
-intro.addEventListener('keydown', e => { if (e.key === 'Escape' && (state === 'on' || state === 'opening')) { state = 'go'; closeIntro(null); } });
+intro.addEventListener('keydown', e => { if (e.key === 'Escape' && (state === 'on' || state === 'opening')) { state = 'go'; closeIntro(); } });
 intro.addEventListener('pointerdown', e => { if (state === 'opening' && !e.target.closest('.intro-bar')) endOpening(); });
-$('skip').addEventListener('click', () => { if (state === 'on' || state === 'opening') { state = 'go'; closeIntro(null); } });
-
-function apply(side) { if (side) root.dataset.side = side; }
+$('skip').addEventListener('click', () => { if (state === 'on' || state === 'opening') { state = 'go'; closeIntro(); } });
 
 /* ---------- live logo in the hero ---------- */
 const hs = $('heroStage'), HL = new Letters(hs); let heroSeen = true;
@@ -153,7 +153,7 @@ if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textConte
     box.append(el('p', `${part(e.start, { weekday: 'long' })}, ${hour(e.start)} to ${hour(e.end)}`), el('p', e.where));
     const cal = link('Add to calendar', ics(e)); cal.download = `dale-reggaeton-${e.start.slice(0, 10)}.ics`;
     const more = el('p', '', 'more'); more.append(cal, link('Open in Maps', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.where))); box.append(more);
-    if (e.link) box.append(link(e.cta || 'More info', e.link, 'btn btn-blue'));
+    if (e.link) box.append(link(e.cta || 'More info', e.link, 'btn btn-main'));
     if (e.lineup) { const ul = el('ul', '', 'who'); ul.setAttribute('aria-label', 'DJs'); e.lineup.forEach(n => ul.append(el('li', n))); li.append(ul); }
     return li;
   };
@@ -163,20 +163,39 @@ if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textConte
 })();
 
 /* ---------- guest list message ---------- */
-let people = 2; const form = $('form'), nameI = $('name');
-const text = () => `GUESTLIST\n${EVENT.dm}, ${nameI.value.trim()}, ${people} ${people === 1 ? 'person' : 'people'}.`;
+let people = 2, busy = false; const form = $('form'), nameI = $('name'), contactI = $('contact'), sendB = $('send');
+const crew = () => `${people} ${people === 1 ? 'person' : 'people'}`, text = () => `GUESTLIST\n${EVENT.dm}, ${nameI.value.trim()}, ${crew()}.`;
 function paint() { $('ppl').textContent = people; $('less').disabled = people === 1; }
 $('less').addEventListener('click', () => { people = Math.max(1, people - 1); paint(); });
 $('more').addEventListener('click', () => { people = Math.min(20, people + 1); paint(); });
-form.addEventListener('input', () => { if (nameI.value.trim()) $('nameErr').textContent = ''; });
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  if (!nameI.value.trim()) { $('nameErr').textContent = 'Add your name so we can put you on the list.'; nameI.focus(); return; }
-  $('nameErr').textContent = '';
-  const go = ok => { $('msg').textContent = text(); $('msg').hidden = ok; $('dmNote').textContent = ok ? 'Copied. Paste it in the chat and send it. You are on the list once we reply.' : 'Copy this message and send it to @dalereggaetoneu. You are on the list once we reply.'; };
+form.addEventListener('input', () => { $('nameErr').textContent = ''; });
+if (!LIST_API) { contactI.closest('label').hidden = true; form.querySelector('.news').hidden = true; $('small').hidden = true; $('lede').textContent = 'Leave your name. We write the message, you send it to us on Instagram.'; sendB.textContent = 'Copy and open Instagram'; }
+function byDM(why) {   // the old way, also the safety net when the sheet cannot be reached
+  const go = ok => { $('msg').textContent = text(); $('msg').hidden = false; $('dmNote').innerHTML = ''; const a = document.createElement('a'); a.href = 'https://ig.me/m/dalereggaetoneu'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '@dalereggaetoneu'; $('dmNote').append(why + (ok ? 'We copied this message. Paste it in the chat with ' : 'Copy this message and send it to '), a, '. You are on the list once we reply.'); };
   if (navigator.clipboard) navigator.clipboard.writeText(text()).then(() => go(true), () => go(false)); else go(false);
-  window.open('https://ig.me/m/dalereggaetoneu', '_blank', 'noopener');
+}
+async function save() {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+  try {   // text/plain keeps it a simple request, which is what Apps Script accepts
+    const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: stop.signal, body: JSON.stringify({ event: EVENT.name, name: nameI.value.trim(), people, contact: contactI.value.trim(), news: form.news.checked, web: form.web.value }) });
+    return (await res.json()).ok === true;
+  } catch { return false; } finally { clearTimeout(timer); }
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault(); if (busy) return;
+  const bad = (msg, f) => { $('nameErr').textContent = msg; f.focus(); };
+  if (!nameI.value.trim()) return bad('Add your name so we can put you on the list.', nameI);
+  if (LIST_API && contactI.value.replace(/\W/g, '').length < 3) return bad('Add your Instagram or phone so we can reach you if something changes.', contactI);
+  $('nameErr').textContent = ''; $('dmNote').textContent = ''; $('msg').hidden = true;
+  if (!LIST_API) { byDM(''); window.open('https://ig.me/m/dalereggaetoneu', '_blank', 'noopener'); return; }
+  busy = true; sendB.disabled = true; sendB.textContent = 'Saving...';
+  const ok = await save();
+  busy = false; sendB.disabled = false; sendB.textContent = 'Put me on the list';
+  if (!ok) return byDM('We could not save it just now. ');
+  $('doneT').textContent = 'You are on the list'; $('doneP').textContent = `${nameI.value.trim()}, ${crew()}. ${EVENT.dm}, Club Royal. Say your name at the door.`;
+  form.hidden = true; $('small').hidden = true; $('done').hidden = false; $('done').focus({ preventScroll: true });
 });
+$('again').addEventListener('click', () => { form.reset(); people = 2; paint(); $('done').hidden = true; form.hidden = false; $('small').hidden = false; nameI.focus(); });
 
 /* ---------- photos ---------- */
 const src = i => `img/g/${PHOTOS[i][0]}.webp`; let cur = 0; const lb = $('lb');
@@ -192,5 +211,5 @@ const ready = Promise.all(L.ls.flatMap(l => l.el.map(e => e.decode().catch(() =>
 $('site').inert = true; intro.hidden = false; intro.classList.add('opening');
 /* a shared link such as /#list goes straight to that part, without the intro */
 const direct = /^#(list|agenda|photos)$/.test(location.hash) && (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
-if (direct) { apply(store.get()); $('site').inert = false; intro.hidden = true; intro.classList.remove('opening'); prev = performance.now(); requestAnimationFrame(frame); $(location.hash.slice(1)).scrollIntoView(); }
+if (direct) { $('site').inert = false; intro.hidden = true; intro.classList.remove('opening'); prev = performance.now(); requestAnimationFrame(frame); $(location.hash.slice(1)).scrollIntoView(); }
 else Promise.race([ready, new Promise(r => setTimeout(r, 2000))]).then(() => { intro.classList.remove('opening'); openIntro(true); prev = performance.now(); requestAnimationFrame(frame); });

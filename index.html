@@ -10,11 +10,11 @@
 <meta property="og:image" content="https://novatv.github.io/dale-reggaeton-web/img/og.jpg">
 <meta property="og:url" content="https://novatv.github.io/dale-reggaeton-web/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#060a1f">
+<meta name="theme-color" content="#08070c">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/kanit-900i.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -30,7 +30,6 @@
     <h1 id="introQ">Who gets the crown?</h1>
     <p id="introHint">Pick a word to come in.</p>
   </div>
-  <div class="sweep" id="sweep" aria-hidden="true"></div>
   <p class="verdict" id="verdict" aria-live="polite"></p>
 </div>
 
@@ -41,22 +40,21 @@
   <a href="#top" class="top-logo" aria-label="Dale Reggaeton, back to top"><img src="img/logo-s.webp" alt="" width="110" height="58"></a>
   <nav aria-label="Main">
     <a href="#agenda">Agenda</a>
-    <a href="#list" class="btn btn-blue btn-s">Guest list</a>
+    <a href="#list" class="btn btn-main btn-s">Guest list</a>
   </nav>
 </header>
 
 <main id="top">
-  <section class="hero paper">
+  <section class="hero">
+    <div class="hero-bg"><img src="img/hero.webp" alt="" width="1800" height="1044" fetchpriority="high"></div>
     <h2 class="sr" id="heroTitle" tabindex="-1">Dale Reggaeton, Full Perreo Edition</h2>
     <div class="stage hero-stage" id="heroStage" aria-hidden="true"></div>
     <div class="wrap hero-info">
       <p class="hero-date" id="heroDate">Fri 18 Dec, 23:00</p>
       <p id="heroLine">Only reggaeton, old and new.<br>Club Royal, Amsterdam.</p>
-      <a class="btn btn-ink" href="#list">Get on the guest list</a>
+      <a class="btn btn-main" href="#list">Get on the guest list</a>
     </div>
   </section>
-
-  <div class="crowd"><img src="img/hero.webp" alt="The crowd at a Dale Reggaeton night, hands up under confetti" width="1800" height="1044" fetchpriority="high"></div>
 
   <section class="agenda" id="agenda">
     <div class="wrap">
@@ -66,19 +64,24 @@
     </div>
   </section>
 
-  <section class="list paper" id="list">
+  <section class="list" id="list">
     <div class="wrap">
       <h2 class="big">Guest list</h2>
-      <p class="lede">Leave your name. We write the message, you send it to us on Instagram.</p>
+      <p class="lede" id="lede">Leave your name and we will look for you at the door.</p>
       <form id="form" novalidate>
         <label class="field name" for="name"><span>Your name</span><input id="name" name="name" autocomplete="name" maxlength="60" aria-describedby="nameErr"></label>
+        <label class="field name" for="contact"><span>Instagram or phone</span><input id="contact" name="contact" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="nameErr"></label>
         <div class="field"><span id="pplL">How many are you?</span>
           <div class="step" role="group" aria-labelledby="pplL"><button type="button" id="less" aria-label="One less">&minus;</button><output id="ppl">2</output><button type="button" id="more" aria-label="One more">+</button></div></div>
-        <button class="btn btn-ink" type="submit">Copy and open Instagram</button>
+        <div class="trap" aria-hidden="true"><label>Leave this empty <input name="web" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-main" type="submit" id="send">Put me on the list</button>
+        <label class="news"><input type="checkbox" name="news"><span>Tell me about the next party</span></label>
       </form>
       <p class="err" id="nameErr" role="alert"></p>
       <p class="dm-note" id="dmNote" aria-live="polite"></p>
       <p class="bubble" id="msg" hidden></p>
+      <div class="done" id="done" hidden tabindex="-1"><p class="done-t" id="doneT"></p><p id="doneP"></p><button type="button" class="link" id="again">Add someone else</button></div>
+      <p class="small" id="small">We only use your details for the guest list, and for the next party if you tick the box. Want them removed? Send us a DM.</p>
     </div>
   </section>
 
@@ -88,7 +91,7 @@
   </section>
 </main>
 
-<footer class="foot paper">
+<footer class="foot">
   <div class="wrap foot-in">
     <p><a href="https://www.instagram.com/dalereggaetoneu/" target="_blank" rel="noopener">@dalereggaetoneu</a></p>
     <p>&copy; <span id="yr">2026</span> Dale Reggaeton</p>
@@ -100,7 +103,7 @@
   <img id="lbImg" alt="">
   <div class="lb-bar"><button type="button" class="link" id="lbPrev">Previous</button><span id="lbN"></span><button type="button" class="link" id="lbNext">Next</button><button type="button" class="link" id="lbX">Close</button></div>
 </dialog>
-<script src="letters.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="letters.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
