@@ -8,7 +8,7 @@ class Letters {
     this.groups = { d: { x: 0, y: 0, a: 0, s: 1 }, r: { x: 0, y: 0, a: 0, s: 1 }, crown: { x: 0, y: 0, a: 0, s: 1 } };
     const part = k => (k === 'crown' ? 'crown' : /^(r-|swoosh)/.test(k) ? 'r' : 'd');
     const keys = Object.keys(LOGO.p);
-    const add = (k, suf) => { const i = new Image(); i.src = `img/l/${k}-${suf}.webp`; i.alt = ''; i.draggable = false; stage.append(i); return i; };
+    const add = (k, suf) => { const i = new Image(); i.src = `img/l/${k}-${suf}.webp?v=4`; i.alt = ''; i.draggable = false; stage.append(i); return i; };
     const inks = keys.map(k => add(k, 'i')), fills = keys.map(k => add(k, 'f'));
     this.ls = keys.map((k, n) => { const [x, y, w, h] = LOGO.p[k]; return { k, g: part(k), x, y, w, h, el: [inks[n], fills[n]], px: 0, py: 0, vx: 0, vy: 0, r: 0, vr: 0, deco: /^(s\d|swoosh|crown)/.test(k) }; });
     // box and centre of each word, in logo units
