@@ -1,7 +1,7 @@
 /* ===== EDIT HERE for the next party ===== */
 const EVENT = { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', dm: 'Fri 18 Dec', name: '2026-12-18 Club Royal' };
 /* Address of the Google Sheet that stores the guest list. Empty = the visitor sends the message by Instagram. */
-const LIST_API = '';
+const LIST_API = 'https://script.google.com/macros/s/AKfycbxdINsl_jki9W-S4Poqc4QwKYZePbRM4VitIfh5ojUYjz_Jb1cX12OHZ9Lg0VIiARRqLQ/exec';
 /* Agenda: add a line per Dale Reggaeton night. When "end" passes, it moves to the past list by itself. "link" is optional. */
 const AGENDA = [
   { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: ['Casanova', 'Diego Alviarez', 'Caribbean Jay'], link: '#list', cta: 'Get on the guest list' },
@@ -178,8 +178,8 @@ async function save() {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
   try {   // text/plain keeps it a simple request, which is what Apps Script accepts
     const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: stop.signal, body: JSON.stringify({ event: EVENT.name, name: nameI.value.trim(), people, contact: contactI.value.trim(), news: form.news.checked, web: form.web.value }) });
-    return (await res.json()).ok === true;
-  } catch { return false; } finally { clearTimeout(timer); }
+    const d = await res.json(); return d.ok === true ? d : null;
+  } catch { return null; } finally { clearTimeout(timer); }
 }
 form.addEventListener('submit', async e => {
   e.preventDefault(); if (busy) return;
@@ -189,12 +189,28 @@ form.addEventListener('submit', async e => {
   $('nameErr').textContent = ''; $('dmNote').textContent = ''; $('msg').hidden = true;
   if (!LIST_API) { byDM(''); window.open('https://ig.me/m/dalereggaetoneu', '_blank', 'noopener'); return; }
   busy = true; sendB.disabled = true; sendB.textContent = 'Saving...';
-  const ok = await save();
+  const ok = await save(), who = nameI.value.trim();
   busy = false; sendB.disabled = false; sendB.textContent = 'Put me on the list';
   if (!ok) return byDM('We could not save it just now. ');
-  $('doneT').textContent = 'You are on the list'; $('doneP').textContent = `${nameI.value.trim()}, ${crew()}. ${EVENT.dm}, Club Royal. Say your name at the door.`;
-  form.hidden = true; $('small').hidden = true; $('done').hidden = false; $('done').focus({ preventScroll: true });
+  const t = { event: EVENT.name, who, crew: crew(), code: ok.code || '' };
+  try { localStorage.setItem('dr-list', JSON.stringify(t)); } catch {}
+  done(t); $('done').focus({ preventScroll: true }); $('done').scrollIntoView({ block: 'center' });
 });
+function done(t) {
+  const qr = t.code && window.qrcode ? ticket(t) : '';
+  $('doneT').textContent = 'You are on the list'; $('doneP').textContent = `${t.who}, ${t.crew}. ${EVENT.dm}, Club Royal. ` + (qr ? 'Take a screenshot and show this code at the door.' : 'Say your name at the door.');
+  $('qr').hidden = !qr; if (qr) { $('qr').src = qr; $('qr').alt = `QR code for ${t.who}, ${t.crew}`; }
+  form.hidden = true; $('small').hidden = true; $('done').hidden = false;
+}
+function ticket(t) {   // white card with the code and the name, so one screenshot says it all
+  const q = qrcode(0, 'M'); q.addData('DR-' + t.code); q.make();
+  const n = q.getModuleCount(), s = Math.floor(720 / (n + 8)), w = s * (n + 8), c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = w; c.height = w + 92; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#08070c';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect((j + 4) * s, (i + 4) * s, s, s);
+  x.textAlign = 'center'; x.font = '600 38px Kanit, sans-serif'; x.fillText(t.who, w / 2, w + 10, w - 60); x.font = '400 30px Kanit, sans-serif'; x.fillText(`${EVENT.dm}, ${t.crew}`, w / 2, w + 54, w - 60);
+  return c.toDataURL();
+}
+if (LIST_API) try { const t = JSON.parse(localStorage.getItem('dr-list')); if (t && t.event === EVENT.name && t.who) done(t); } catch {}
 $('again').addEventListener('click', () => { form.reset(); people = 2; paint(); $('done').hidden = true; form.hidden = false; $('small').hidden = false; nameI.focus(); });
 
 /* ---------- photos ---------- */

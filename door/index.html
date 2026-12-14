@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Escáner · Dale Reggaeton</title>
+<style>
+@font-face{font-family:Kanit;font-weight:400;src:url(../fonts/kanit-400.woff2) format("woff2")}
+@font-face{font-family:Kanit;font-weight:600;src:url(../fonts/kanit-600.woff2) format("woff2")}
+@font-face{font-family:Kanit;font-weight:900;font-style:italic;src:url(../fonts/kanit-900i.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{position:fixed;inset:0;background:#08070c;color:#fff;font:400 20px/1.35 Kanit,"Trebuchet MS",sans-serif;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.frame{position:absolute;left:50%;top:46%;width:min(70vw,52vh);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:28px;box-shadow:0 0 0 200vmax #08070cb0}
+.hint{position:absolute;left:20px;right:20px;bottom:calc(36px + env(safe-area-inset-bottom));text-align:center;font-weight:600;font-size:22px}
+.page{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px;background:#08070c}
+.page h1{font-weight:900;font-style:italic;font-size:54px;line-height:.95;letter-spacing:-.02em}
+.page p{color:#b5b1c2;max-width:26em}
+.page button{min-height:60px;border:0;border-radius:16px;background:#fff;color:#08070c;font-weight:600;font-size:21px;max-width:460px;width:100%}
+.res{position:absolute;inset:0;z-index:3;width:100%;border:0;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:28px;color:#08070c}
+.res b{font-weight:900;font-style:italic;font-size:clamp(52px,17vw,110px);line-height:.92;letter-spacing:-.02em}
+.res strong{font-weight:600;font-size:34px;line-height:1.1;overflow-wrap:anywhere}
+.res span{font-size:24px}.res em{position:absolute;left:28px;bottom:calc(32px + env(safe-area-inset-bottom));font-style:normal;font-weight:600}
+.si{background:#3ddc84}.ya{background:#ffc93c}.no{background:#ff5a4f}.espera{background:#08070c;color:#fff}
+</style></head><body>
+<video id="v" playsinline muted hidden></video>
+<div id="cam" hidden><div class="frame"></div><p class="hint" id="hint">Apunta al QR</p></div>
+<div class="page" id="start"><h1 id="t">Escáner</h1><p id="p">Abre la cámara y apunta al QR de cada invitado.</p><button id="go">Abrir la cámara</button></div>
+<button class="res" id="res" hidden><b id="r1"></b><strong id="r2"></strong><span id="r3"></span><em id="r4">Toca para seguir</em></button>
+<script src="jsQR.js?v=1"></script>
+<script>
+/* misma direccion que LIST_API en ../app.js */
+const API = 'https://script.google.com/macros/s/AKfycbxdINsl_jki9W-S4Poqc4QwKYZePbRM4VitIfh5ojUYjz_Jb1cX12OHZ9Lg0VIiARRqLQ/exec';
+const $ = id => document.getElementById(id), H = new URLSearchParams(location.hash.slice(1)), key = H.get('k'), party = H.get('f');
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+let on = false, auto, last = '', lastAt = 0, lock;
+if (!key || !party || !API) { $('p').textContent = 'Abre el escáner desde el botón «Escanear QR» del panel. Sin ese enlace no funciona.'; $('go').hidden = true; }
+async function open() {
+  $('go').disabled = true;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 } } });
+    $('v').srcObject = s; $('v').hidden = false; await $('v').play();
+    s.getVideoTracks()[0].onended = () => { on = false; $('start').hidden = false; $('cam').hidden = true; };
+    $('start').hidden = true; $('cam').hidden = false; on = true; awake(); look();
+  } catch (e) { $('p').textContent = 'El móvil no me deja usar la cámara. Dale permiso a esta página en los ajustes del navegador y prueba otra vez.'; }
+  $('go').disabled = false;
+}
+async function awake() { try { lock = await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && on) { awake(); $('v').play().catch(() => {}); } });
+function look() {
+  if (!on) return;
+  const v = $('v');
+  if ($('res').hidden && v.videoWidth) {
+    const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); cv.width = v.videoWidth * k; cv.height = v.videoHeight * k;
+    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    const q = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+    if (q && q.data && !(q.data === last && Date.now() - lastAt < 4000)) read(q.data);   // el mismo QR aun delante no se lee dos veces
+  }
+  setTimeout(look, 110);
+}
+function show(cls, a, b, c, wait) {
+  clearTimeout(auto); $('res').className = 'res ' + cls; $('r1').textContent = a; $('r2').textContent = b || ''; $('r3').textContent = c || ''; $('r4').hidden = !!wait; $('res').disabled = !!wait; $('res').hidden = false;
+  if (!wait && navigator.vibrate) navigator.vibrate(cls === 'si' ? 80 : [80, 60, 80]);
+  if (cls === 'si') auto = setTimeout(next, 3000);
+}
+function next() { clearTimeout(auto); lastAt = Date.now(); $('res').hidden = true; }
+const crew = n => n === 1 ? '1 persona' : n + ' personas';
+async function read(data) {
+  last = data;
+  const m = /^DR-([0-9A-F]{16})$/.exec(data); if (!m) return show('no', 'No vale', '', 'Ese QR no es de nuestra lista.');
+  show('espera', 'Mirando…', '', '', true);
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: stop.signal, body: JSON.stringify({ door: key, event: party, code: m[1] }) })).json();
+    if (r.ok) show('si', 'Adelante', r.name, crew(r.people));
+    else if (r.error === 'ya') show('ya', 'Ya entró', r.name, (r.time ? 'A las ' + r.time + '. ' : '') + crew(r.people));
+    else if (r.error === 'otra') show('no', 'Otra fiesta', r.name, 'Es para ' + r.event);
+    else if (r.error === 'no esta') show('no', 'No está', '', 'Este QR no está en la lista.');
+    else if (r.error === 'llave') show('no', 'Enlace viejo', '', 'Abre otra vez el escáner desde el panel.');
+    else throw 0;
+  } catch { show('no', 'Sin conexión', '', 'No sé si se ha guardado. Busca el nombre en el panel.'); }
+  finally { clearTimeout(timer); }
+}
+$('go').onclick = open; $('res').onclick = next;
+</script></body></html>
