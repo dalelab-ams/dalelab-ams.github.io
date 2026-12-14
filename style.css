@@ -1,7 +1,7 @@
 @font-face{font-family:Kanit;font-weight:400;src:url(fonts/kanit-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Kanit;font-weight:600;src:url(fonts/kanit-600.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Kanit;font-weight:900;font-style:italic;src:url(fonts/kanit-900i.woff2) format("woff2");font-display:swap}
-:root{--night:#08070c;--lift:#131119;--line:#34313f;--pop:#ff9d2e;--white:#fff;--haze:#b5b1c2;--out:cubic-bezier(.23,1,.32,1)}
+:root{--night:#04070d;--lift:#0a121e;--line:#1f2f45;--pop:#ff9d2e;--hot:#ffb65c;--volt:#2aa8ff;--white:#f3f6fa;--haze:#a8b5c7;--out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--night);color:var(--white);font:400 19px/1.5 Kanit,"Trebuchet MS",sans-serif}
@@ -9,7 +9,7 @@ h1,h2,p,dl,dd,ul,fieldset{margin:0;padding:0;border:0}
 ul{list-style:none}img{display:block;max-width:100%}a{color:inherit;text-underline-offset:.2em}
 button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--pop);outline-offset:4px}
+:focus-visible{outline:3px solid var(--volt);outline-offset:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip-link{position:absolute;left:16px;top:-80px;z-index:9;background:var(--white);color:var(--night);padding:12px 18px;border-radius:99px}
 .skip-link:focus{top:14px}
@@ -22,11 +22,11 @@ section{scroll-margin-top:36px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:3px solid transparent;border-radius:18px 8px 18px 8px;font-weight:600;font-size:19px;text-decoration:none;cursor:pointer;background:none;transition:transform .16s var(--out),background-color .16s ease,color .16s ease}
 .btn:active{transform:scale(.97)}
 .btn-s{min-height:44px;padding:0 20px;font-size:17px}
-.btn-main{background:#fff;color:var(--night)}
-.btn-line{border-color:#fff}
+.btn-main{background:var(--pop);color:var(--night)}
+.btn-line{border-color:var(--volt)}
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .link{background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
-@media(hover:hover) and (pointer:fine){.btn-main:hover{background:var(--pop)}}
+@media(hover:hover) and (pointer:fine){.btn-main:hover{background:var(--hot)}.btn-line:hover{background:var(--volt);color:var(--night)}}
 
 /* intro: one photo, slowly moving, behind the logo */
 .intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:var(--night);display:grid;place-items:center;cursor:pointer;transition:opacity .7s ease}
@@ -61,7 +61,7 @@ html.open,html.open body{overflow:hidden}
 .hero>:not(.hero-bg):not(.sr){position:relative}
 .hero-bg{position:absolute;inset:0}
 .hero-bg img{width:100%;height:100%;object-fit:cover}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,7,12,.6) 0 62%,var(--night))}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 12% 40%,rgba(20,120,255,.3),transparent),radial-gradient(60% 55% at 90% 48%,rgba(255,130,20,.22),transparent),linear-gradient(rgba(4,7,13,.62) 0 62%,var(--night))}
 @supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){.hero-bg img{animation:drift linear both;animation-timeline:scroll();animation-range:0 100svh}}}
 @keyframes drift{to{transform:scale(1.12)}}
 .hero-logo{display:block;margin:0 auto;animation:float 7s ease-in-out infinite alternate}
@@ -88,7 +88,7 @@ html.open,html.open body{overflow:hidden}
 .dates .more a{padding:8px 0}
 .dates.past{margin-top:clamp(48px,6vw,80px);color:var(--haze)}
 .dates.past li{grid-template-columns:110px 1fr;padding:9px 0;align-items:baseline}
-.dates.past time{font-size:26px;margin:0;line-height:1}
+.dates.past time{color:#6cbcf5;font-size:26px;margin:0;line-height:1}
 .dates.past h3{font-size:19px;margin:0}
 
 /* list */
@@ -96,15 +96,15 @@ html.open,html.open body{overflow:hidden}
 form{display:flex;flex-wrap:wrap;gap:22px;align-items:end;margin-top:clamp(30px,3.4vw,48px)}
 .field>span{display:block;font-weight:600;margin-bottom:8px}
 .field.name{flex:1 1 280px;max-width:420px}
-.field input{width:100%;height:60px;padding:0 20px;font-size:21px;background:transparent;border:2px solid var(--haze);border-radius:18px 8px 18px 8px;color:#fff;transition:border-color .25s ease}
-.field input:focus{border-color:#fff}
+.field input{width:100%;height:60px;padding:0 20px;font-size:21px;background:transparent;border:2px solid #4a6280;border-radius:18px 8px 18px 8px;color:var(--white);transition:border-color .25s ease}
+.field input:focus{border-color:var(--volt)}
 form .btn{min-height:60px}
 .err,.dm-note{margin-top:16px;font-weight:600;max-width:34em}.err:empty,.dm-note:empty{display:none}
-.step{display:inline-flex;align-items:center;height:60px;border:2px solid var(--haze);border-radius:18px 8px 18px 8px;overflow:hidden}
+.step{display:inline-flex;align-items:center;height:60px;border:2px solid #4a6280;border-radius:18px 8px 18px 8px;overflow:hidden}
 .step button{width:56px;height:100%;border:0;background:none;font-size:28px;line-height:1;cursor:pointer}
-.step button:active{background:#fff;color:var(--night)}
+.step button:active{background:var(--volt);color:var(--night)}
 .step output{min-width:44px;text-align:center;font-size:23px;font-weight:600}
-.bubble{display:inline-block;margin-top:14px;background:var(--line);color:#fff;padding:16px 20px;border-radius:24px 24px 24px 6px;white-space:pre-line;overflow-wrap:anywhere;user-select:all}
+.bubble{display:inline-block;margin-top:14px;background:var(--line);color:var(--white);padding:16px 20px;border-radius:24px 24px 24px 6px;white-space:pre-line;overflow-wrap:anywhere;user-select:all}
 
 .trap{position:absolute;left:-9999px}
 .news{flex:1 1 100%;display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;width:max-content;max-width:100%}
@@ -123,7 +123,7 @@ form .btn{min-height:60px}
 .grid img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--out)}
 .grid button:focus-visible{outline-offset:-5px}
 @media(hover:hover) and (pointer:fine){.grid button:hover img{transform:scale(1.03)}}
-.lb{border:0;padding:0;margin:auto;background:none;color:#fff;max-width:96vw}
+.lb{border:0;padding:0;margin:auto;background:none;color:var(--white);max-width:96vw}
 .lb::backdrop{background:rgba(3,5,18,.94)}
 .lb img{max-height:84dvh;max-width:94vw;width:auto;margin:auto}
 .lb-bar{display:flex;gap:22px;justify-content:center;align-items:center;padding-top:8px}
