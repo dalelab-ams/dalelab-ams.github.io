@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dale Reggaeton, Full Perreo Edition. Fri 18 Dec, Club Royal Amsterdam</title>
+<meta name="description" content="Only reggaeton, old and new, all night. Friday 18 December, 23:00, Club Royal, Rembrandtplein 44, Amsterdam. With Casanova, Diego Alviarez and Caribbean Jay.">
+<meta property="og:title" content="Dale Reggaeton, Full Perreo Edition">
+<meta property="og:description" content="Fri 18 Dec, 23:00. Club Royal, Rembrandtplein 44, Amsterdam.">
+<meta property="og:image" content="https://novatv.github.io/dale-reggaeton-web/img/og.jpg">
+<meta property="og:url" content="https://novatv.github.io/dale-reggaeton-web/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060a1f">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/kanit-900i.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introQ" tabindex="-1" hidden>
+  <div class="reel" aria-hidden="true"><img src="img/hero.webp" alt=""></div>
+  <div class="intro-bar">
+    <button type="button" class="link" id="skip">Skip</button>
+  </div>
+  <div class="stage" id="introStage"></div>
+  <button class="pick" id="pickOld" data-side="old" type="button"><span>Old school</span></button>
+  <button class="pick" id="pickNew" data-side="new" type="button"><span>New school</span></button>
+  <div class="intro-q">
+    <h1 id="introQ">Who gets the crown?</h1>
+    <p id="introHint">Pick a word to come in.</p>
+  </div>
+  <div class="sweep" id="sweep" aria-hidden="true"></div>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+</div>
+
+<a class="skip-link" href="#list">Skip to the guest list</a>
+
+<div id="site">
+<header class="top">
+  <a href="#top" class="top-logo" aria-label="Dale Reggaeton, back to top"><img src="img/logo-s.webp" alt="" width="110" height="58"></a>
+  <nav aria-label="Main">
+    <a href="#agenda">Agenda</a>
+    <a href="#list" class="btn btn-blue btn-s">Guest list</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero paper">
+    <h2 class="sr" id="heroTitle" tabindex="-1">Dale Reggaeton, Full Perreo Edition</h2>
+    <div class="stage hero-stage" id="heroStage" aria-hidden="true"></div>
+    <div class="wrap hero-info">
+      <p class="hero-date" id="heroDate">Fri 18 Dec, 23:00</p>
+      <p id="heroLine">Only reggaeton, old and new. Club Royal Amsterdam.</p>
+      <a class="btn btn-ink" href="#list">Get on the guest list</a>
+    </div>
+  </section>
+
+  <div class="crowd"><img src="img/hero.webp" alt="The crowd at a Dale Reggaeton night, hands up under confetti" width="1800" height="1044" fetchpriority="high"></div>
+
+  <section class="agenda" id="agenda">
+    <div class="wrap">
+      <h2 class="big">Agenda</h2>
+      <ol class="dates" id="next"></ol>
+      <ol class="dates past" id="past" aria-label="Past nights"></ol>
+    </div>
+  </section>
+
+  <section class="list paper" id="list">
+    <div class="wrap">
+      <h2 class="big">Guest list</h2>
+      <p class="lede">Leave your name. We write the message, you send it to us on Instagram.</p>
+      <form id="form" novalidate>
+        <label class="field name" for="name"><span>Your name</span><input id="name" name="name" autocomplete="name" maxlength="60" aria-describedby="nameErr"></label>
+        <div class="field"><span id="pplL">How many are you?</span>
+          <div class="step" role="group" aria-labelledby="pplL"><button type="button" id="less" aria-label="One less">&minus;</button><output id="ppl">2</output><button type="button" id="more" aria-label="One more">+</button></div></div>
+        <button class="btn btn-ink" type="submit">Copy and open Instagram</button>
+      </form>
+      <p class="err" id="nameErr" role="alert"></p>
+      <p class="dm-note" id="dmNote" aria-live="polite"></p>
+      <p class="bubble" id="msg" hidden></p>
+    </div>
+  </section>
+
+  <section class="photos" id="photos">
+    <h2 class="sr">Photos</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer class="foot paper">
+  <div class="wrap foot-in">
+    <p><a href="https://www.instagram.com/dalereggaetoneu/" target="_blank" rel="noopener">@dalereggaetoneu</a></p>
+    <p>&copy; <span id="yr">2026</span> Dale Reggaeton</p>
+  </div>
+</footer>
+</div>
+
+<dialog class="lb" id="lb" aria-label="Photo">
+  <img id="lbImg" alt="">
+  <div class="lb-bar"><button type="button" class="link" id="lbPrev">Previous</button><span id="lbN"></span><button type="button" class="link" id="lbNext">Next</button><button type="button" class="link" id="lbX">Close</button></div>
+</dialog>
+<script src="letters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

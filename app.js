@@ -1,0 +1,191 @@
+/* ===== EDIT HERE for the next party ===== */
+const EVENT = { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', dm: 'Fri 18 Dec' };
+/* Agenda: add a line per Dale Reggaeton night. When "end" passes, it moves to the past list by itself. "link" is optional. */
+const AGENDA = [
+  { start: '2026-12-18T23:00:00+01:00', end: '2026-12-19T04:00:00+01:00', name: 'Full Perreo Edition', where: 'Club Royal, Rembrandtplein 44, Amsterdam', lineup: 'Casanova, Diego Alviarez, Caribbean Jay', link: '#list', cta: 'Guest list' },
+  { start: '2026-10-31T23:00:00+01:00', end: '2026-11-01T03:00:00+01:00', name: 'Día de los Muertos', where: 'De Kroon, Amsterdam' },
+  { start: '2026-10-30T22:00:00+01:00', end: '2026-10-31T03:00:00+01:00', name: 'Un Halloween Sin Ti', where: 'De Kroon, Amsterdam' }];
+const PHOTOS = [['02', 'Hands up on the dance floor'], ['05', 'Friends smiling in purple light'], ['09', 'Gold confetti over the crowd'], ['10', 'Packed floor in red light'], ['06', 'Silhouettes with hands up'], ['01', 'Blue light over a full room']];
+const SIDES = { old: 'Old school it is.', new: 'New school it is.' };
+/* ======================================== */
+
+const $ = id => document.getElementById(id), root = document.documentElement;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get: () => { try { return localStorage.getItem('dale_side'); } catch { return null; } }, set: v => { try { localStorage.setItem('dale_side', v); } catch {} } };
+const over = Date.now() > new Date(EVENT.end);
+
+/* ---------- intro ---------- */
+const intro = $('intro'), L = new Letters($('introStage')), G = L.groups, B = L.box;
+const pick = { d: $('pickOld'), r: $('pickNew') };
+let W, H, tall, S, t = 0, state = 'off', crown = 'd', press = null;
+const word = { d: { x: 0, y: 0, vx: 0, vy: 0 }, r: { x: 0, y: 0, vx: 0, vy: 0 } };
+
+function size() {
+  W = innerWidth; H = innerHeight; tall = W < H * .95;
+  S = tall ? Math.min(W * .9 / B.r.w, H * .3 / B.r.h) : Math.min(W * .48 / B.r.w, H * .31 / B.r.h);
+  if (state === 'on') Object.values(G).forEach(g => { g.s = S; });
+}
+function home(k) {
+  const a = t * Math.PI * 2, sw = Math.sin(a / 16), br = .5 + .5 * Math.sin(a / 13 + 1), sg = k === 'd' ? -1 : 1;
+  const cx = W / 2, cy = H * (tall ? .43 : .455);
+  return tall ? [cx + sg * W * .035 * sw, cy + sg * H * (.112 + .03 * br)] : [cx + sg * W * (.15 + .05 * sw), cy + sg * H * (.1 + .035 * br)];
+}
+function crownSpot() { const g = G[crown], b = B[crown], off = crown === 'd' ? 16 : 30; return [g.x + (crown === 'd' ? 14 : 40) * g.s, g.y - (b.h / 2 + B.crown.h / 2 - off - 14) * g.s]; }
+function setCrown(k) { if (state !== 'on') return; crown = k; pick.d.classList.toggle('on', k === 'd'); pick.r.classList.toggle('on', k === 'r'); }
+
+/* opening: the letters float in one after another, the crown settles, then the logo opens into the two words */
+const opening = { q: [], at: 0, end: 2.7 };
+function startOpening() {
+  state = 'opening'; opening.at = 0; intro.classList.add('opening');
+  const s = Math.min(W * .9 / LOGO.w, H * .62 / LOGO.h), x0 = W / 2 - LOGO.w * s / 2, y0 = H * .48 - LOGO.h * s / 2;
+  for (const g of ['d', 'r', 'crown']) Object.assign(G[g], { s, a: 0, x: x0 + B[g].cx * s, y: y0 + B[g].cy * s });
+  const by = g => L.ls.filter(l => l.g === g && !l.deco).sort((p, q) => p.i - q.i), one = k => L.ls.find(l => l.k === k);
+  opening.q = [...by('d').map((l, i) => [.2 + i * .08, l]), ...by('r').map((l, i) => [.46 + i * .065, l]), [1.05, one('swoosh')], [1.1, one('crown')], ...['s1', 's2', 's3', 's4'].map(k => [1.45, one(k)])];
+  L.snap(); L.ls.forEach(l => fade(l, 0, 0));
+}
+const fade = (l, o, sec) => l.el.forEach(e => { e.style.transition = sec ? `opacity ${sec}s ease` : 'none'; e.style.opacity = o; });
+function openingStep(dt) {
+  opening.at += dt;
+  opening.q = opening.q.filter(([at, l]) => {
+    if (opening.at < at) return true;
+    fade(l, 1, .7); if (l.k === 'crown') l.py -= 110 * G.crown.s; else if (!l.deco) l.py += 70 * G[l.g].s;
+    return false;
+  });
+  L.step(dt); L.draw();
+  if (opening.at > opening.end) endOpening();
+}
+function endOpening() {
+  if (state !== 'opening') return;
+  opening.q.forEach(([, l]) => fade(l, 1, .4)); opening.q = [];
+  for (const k of ['d', 'r']) Object.assign(word[k], { x: G[k].x, y: G[k].y, vx: 0, vy: 0 });
+  state = 'on'; t = 0; intro.classList.remove('opening'); setCrown(store.get() === 'new' ? 'r' : 'd');
+}
+
+function introStep(dt) {
+  if (state === 'opening') return openingStep(dt);
+  t += dt;
+  if (state === 'on') {
+    for (const k of ['d', 'r']) G[k].s += (S - G[k].s) * Math.min(1, dt * 3);
+    for (const k of ['d', 'r']) { const w = word[k], [hx, hy] = home(k); w.vx += (5 * (hx - w.x) - 4.2 * w.vx) * dt; w.vy += (5 * (hy - w.y) - 4.2 * w.vy) * dt; w.x += w.vx * dt; w.y += w.vy * dt; G[k].x = w.x; G[k].y = w.y; G[k].a = Math.max(-.12, Math.min(.12, w.vx * .00035)) + (still ? 0 : Math.sin(t * .5 + (k === 'd' ? 0 : 2)) * .014); }
+  }
+  [G.crown.x, G.crown.y] = crownSpot(); G.crown.a = crown === 'd' ? .0 : .12; G.crown.s += ((crown === 'd' ? S : S * .9) * (state === 'go' ? G[crown].s / S : 1) - G.crown.s) * Math.min(1, dt * 4);
+  if (still) L.snap(); else { L.step(dt); L.draw(); }
+  if (state === 'on') for (const k of ['d', 'r']) { const b = B[k], w = b.w * S, h = b.h * S; pick[k].style.cssText = `width:${w}px;height:${h}px;transform:translate(${G[k].x - w / 2}px,${G[k].y - h / 2}px)`; }
+}
+function openIntro(first) {
+  state = 'on'; size(); t = 0; intro.classList.remove('out'); delete intro.dataset.go; intro.hidden = false; root.classList.add('open'); $('site').inert = true; scrollTo(0, 0);
+  const seen = store.get();
+  setCrown(seen === 'new' ? 'r' : 'd');
+  for (const k of ['d', 'r']) { const [x, y] = home(k), w = word[k]; w.vx = w.vy = 0; w.y = y; w.x = still ? x : k === 'd' ? -B.d.w * S : W + B.r.w * S; G[k].x = w.x; G[k].y = w.y; }
+  [G.crown.x, G.crown.y] = crownSpot(); L.snap();
+  if (!still) { const c = L.ls.find(l => l.k === 'crown'); c.px = W / 2; c.py = -H * .6; }
+  L.ls.forEach(l => l.el.forEach(e => { e.style.opacity = ''; e.style.transition = ''; }));
+  if (first === true && !still) startOpening();
+  intro.focus({ preventScroll: true });
+}
+function closeIntro(side) {
+  apply(side); $('site').inert = false; root.classList.remove('open'); intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; intro.classList.remove('opening'); state = 'off'; }, still ? 320 : 820); $('heroTitle').focus({ preventScroll: true });
+}
+function choose(side) {
+  if (state !== 'on') return;
+  const k = side === 'old' ? 'd' : 'r'; setCrown(k); store.set(side); state = 'go'; intro.dataset.go = side; $('verdict').textContent = SIDES[side];
+  const g = G[k]; g.s = Math.min(S * 1.5, W * (k === 'd' ? .72 : .88) / B[k].w, H * .42 / B[k].h); g.x = W / 2; g.y = H * .46; g.a = 0;
+  L.ls.forEach(l => { if (l.g !== k && l.g !== 'crown') l.el.forEach(e => { e.style.transition = 'opacity .45s ease'; e.style.opacity = 0; }); });
+  setTimeout(() => closeIntro(side), still ? 900 : 2000);
+}
+for (const k of ['d', 'r']) {
+  const b = pick[k], side = b.dataset.side;
+  b.addEventListener('pointerenter', () => setCrown(k)); b.addEventListener('focus', () => setCrown(k));
+  b.addEventListener('pointerdown', e => { if (e.button) return; setCrown(k); press = { x: e.clientX, y: e.clientY, far: false }; b.setPointerCapture(e.pointerId); L.grab(e.clientX, e.clientY, k); });
+  b.addEventListener('pointermove', e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) press.far = true; });
+  const up = () => { L.drop(); };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  b.addEventListener('click', () => { const far = press && press.far; press = null; if (!far) choose(side); });   // a throw is not a choice
+}
+intro.addEventListener('pointermove', e => L.move(e.clientX, e.clientY, e.pointerType === 'mouse' && !L.drag));
+intro.addEventListener('pointerleave', () => { if (!L.drag) L.pointer = null; });
+intro.addEventListener('keydown', e => { if (e.key === 'Escape' && (state === 'on' || state === 'opening')) { state = 'go'; closeIntro(null); } });
+intro.addEventListener('pointerdown', e => { if (state === 'opening' && !e.target.closest('.intro-bar')) endOpening(); });
+$('skip').addEventListener('click', () => { if (state === 'on' || state === 'opening') { state = 'go'; closeIntro(null); } });
+
+function apply(side) { if (side) root.dataset.side = side; }
+
+/* ---------- live logo in the hero ---------- */
+const hs = $('heroStage'), HL = new Letters(hs); let heroSeen = true;
+function heroSize() {
+  const s = hs.clientWidth / LOGO.w;
+  for (const g of ['d', 'r', 'crown']) Object.assign(HL.groups[g], { s, a: 0, x: HL.box[g].cx * s, y: HL.box[g].cy * s });
+  HL.snap();
+}
+const at = e => { const r = hs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+hs.addEventListener('pointerdown', e => { if (HL.grab(...at(e))) hs.setPointerCapture(e.pointerId); });
+hs.addEventListener('pointermove', e => HL.move(...at(e), e.pointerType === 'mouse' && !HL.drag));
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => hs.addEventListener(n, () => HL.drop()));
+new IntersectionObserver(([x]) => { heroSeen = x.isIntersecting; }).observe(hs);
+
+/* ---------- one loop for everything ---------- */
+let prev = performance.now();
+function frame(now) {
+  const dt = Math.min(.033, (now - prev) / 1000); prev = now;
+  if (state !== 'off') introStep(dt); else if (heroSeen && !still) { HL.step(dt); HL.draw(); }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { if (state === 'opening') { size(); endOpening(); } else if (state === 'on') size(); heroSize(); });
+
+/* ---------- page ---------- */
+$('yr').textContent = new Date().getFullYear();
+if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textContent = 'Follow @dalereggaetoneu for the next one.'; $('list').hidden = true; document.querySelectorAll('a[href="#list"]').forEach(a => { a.hidden = true; }); }
+
+/* ---------- agenda ---------- */
+(() => {
+  const part = (d, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', ...o }).format(new Date(d));
+  const short = d => `${part(d, { day: 'numeric' })} ${part(d, { month: 'short' })}`, hour = d => part(d, { hour: '2-digit', minute: '2-digit' });
+  const z = d => new Date(d).toISOString().replace(/[-:]|\.\d{3}/g, ''), esc = s => s.replace(/,/g, '\\,');
+  const ics = e => 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dale Reggaeton//EN', 'BEGIN:VEVENT', 'UID:' + z(e.start) + '@dalereggaeton', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(e.start), 'DTEND:' + z(e.end), 'SUMMARY:' + esc('Dale Reggaeton, ' + e.name), 'LOCATION:' + esc(e.where), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
+  const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+  const link = (text, href, cls) => { const n = el('a', text, cls); n.href = href; if (/^http/.test(href)) { n.target = '_blank'; n.rel = 'noopener'; } return n; };
+  const row = (e, past) => {
+    const li = el('li'), tm = el('time', short(e.start)), box = el('div'); tm.dateTime = e.start;
+    box.append(el('h3', e.name)); li.append(tm, box);
+    if (past) { box.append(el('p', e.where)); return li; }
+    box.append(el('p', `${part(e.start, { weekday: 'long' })}, ${hour(e.start)} to ${hour(e.end)}`), el('p', e.where)); if (e.lineup) box.append(el('p', e.lineup, 'who'));
+    const cal = link('Add to calendar', ics(e)); cal.download = `dale-reggaeton-${e.start.slice(0, 10)}.ics`;
+    const more = el('p', '', 'more'); more.append(cal, link('Open in Maps', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.where))); box.append(more);
+    if (e.link) li.append(link(e.cta || 'More info', e.link, 'btn btn-blue'));
+    return li;
+  };
+  const by = (a, b) => new Date(a.start) - new Date(b.start), up = AGENDA.filter(e => new Date(e.end) > Date.now()).sort(by), past = AGENDA.filter(e => new Date(e.end) <= Date.now()).sort(by).reverse();
+  up.forEach(e => $('next').append(row(e))); past.slice(0, 6).forEach(e => $('past').append(row(e, true)));
+  $('next').hidden = !up.length; $('past').hidden = !past.length;
+})();
+
+/* ---------- guest list message ---------- */
+let people = 2; const form = $('form'), nameI = $('name');
+const text = () => `GUESTLIST\n${EVENT.dm}, ${nameI.value.trim()}, ${people} ${people === 1 ? 'person' : 'people'}.`;
+function paint() { $('ppl').textContent = people; $('less').disabled = people === 1; }
+$('less').addEventListener('click', () => { people = Math.max(1, people - 1); paint(); });
+$('more').addEventListener('click', () => { people = Math.min(20, people + 1); paint(); });
+form.addEventListener('input', () => { if (nameI.value.trim()) $('nameErr').textContent = ''; });
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!nameI.value.trim()) { $('nameErr').textContent = 'Add your name so we can put you on the list.'; nameI.focus(); return; }
+  $('nameErr').textContent = '';
+  const go = ok => { $('msg').textContent = text(); $('msg').hidden = ok; $('dmNote').textContent = ok ? 'Copied. Paste it in the chat and send it. You are on the list once we reply.' : 'Copy this message and send it to @dalereggaetoneu. You are on the list once we reply.'; };
+  if (navigator.clipboard) navigator.clipboard.writeText(text()).then(() => go(true), () => go(false)); else go(false);
+  window.open('https://ig.me/m/dalereggaetoneu', '_blank', 'noopener');
+});
+
+/* ---------- photos ---------- */
+const src = i => `img/g/${PHOTOS[i][0]}.webp`; let cur = 0; const lb = $('lb');
+PHOTOS.forEach(([, alt], i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Open photo: ' + alt); b.innerHTML = `<img src="${src(i)}" alt="" width="960" height="1200" loading="lazy">`; b.onclick = () => { show(i); lb.showModal(); }; $('grid').append(b); });
+function show(i) { cur = (i + PHOTOS.length) % PHOTOS.length; $('lbImg').src = src(cur); $('lbImg').alt = PHOTOS[cur][1]; $('lbN').textContent = `${cur + 1} of ${PHOTOS.length}`; }
+$('lbPrev').onclick = () => show(cur - 1); $('lbNext').onclick = () => show(cur + 1); $('lbX').onclick = () => lb.close();
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+
+paint(); heroSize();
+/* wait for the letters (2 s at most) so the opening never starts half empty */
+const ready = Promise.all(L.ls.flatMap(l => l.el.map(e => e.decode().catch(() => {}))));
+$('site').inert = true; intro.hidden = false; intro.classList.add('opening');
+Promise.race([ready, new Promise(r => setTimeout(r, 2000))]).then(() => { intro.classList.remove('opening'); openIntro(true); prev = performance.now(); requestAnimationFrame(frame); });
