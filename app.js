@@ -89,7 +89,7 @@ form.addEventListener('submit', async e => {
   done(t); $('done').focus({ preventScroll: true }); $('done').scrollIntoView({ block: 'center' });
 });
 function done(t) {
-  const qr = t.code && window.qrcode ? ticket(t) : '';
+  const qr = !t.ref && t.code && window.qrcode ? ticket(t) : '';   // pending approval: never a QR here
   $('doneT').textContent = 'You are on the list'; $('doneP').textContent = `${t.who}, ${t.crew}. ${EVENT.dm}, Club Royal. ` + (qr ? 'Take a screenshot and show this code at the door.' : 'Say your name at the door.');
   if (t.ref) {   // waiting for approval: the code only shows up on their personal page once approved
     $('doneT').textContent = 'Request sent'; $('doneP').textContent = `${t.who}, ${t.crew}. ${EVENT.dm}, Club Royal. We check every name. Your QR code shows up here once you are approved: `;
@@ -106,7 +106,7 @@ function ticket(t) {   // white card with the code and the name, so one screensh
   x.textAlign = 'center'; x.font = '600 38px Kanit, sans-serif'; x.fillText(t.who, w / 2, w + 10, w - 60); x.font = '400 30px Kanit, sans-serif'; x.fillText(`${EVENT.dm}, ${t.crew}`, w / 2, w + 54, w - 60);
   return c.toDataURL();
 }
-if (LIST_API) try { const t = JSON.parse(localStorage.getItem('dr-list')); if (t && t.event === EVENT.name && t.who) done(t); } catch {}
+if (LIST_API) try { const t = JSON.parse(localStorage.getItem('dr-list')); if (t && t.event === EVENT.name && t.who && t.ref) done(t); else localStorage.removeItem('dr-list'); } catch {}   // old saves with a QR from before approvals are dropped
 $('again').addEventListener('click', () => { form.reset(); people = 2; paint(); $('done').hidden = true; form.hidden = false; $('small').hidden = false; nameI.focus(); });
 
 /* ---------- photos ---------- */
