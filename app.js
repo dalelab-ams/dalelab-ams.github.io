@@ -95,7 +95,7 @@ function done(t) {
     $('doneT').textContent = 'Request sent'; $('doneP').textContent = `${t.who}, ${t.crew}. ${EVENT.dm}, Club Royal. We check every name. Your QR code shows up here once you are approved: `;
     const a = document.createElement('a'); a.href = 'https://novatv.github.io/eventos/#t=' + t.ref; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'see my code'; $('doneP').append(a);
   }
-  $('qr').hidden = !qr; if (qr) { $('qr').src = qr; $('qr').alt = `QR code for ${t.who}, ${t.crew}`; }
+  $('qr').hidden = !qr; if (qr) { $('qr').src = qr; $('qr').alt = `QR code for ${t.who}, ${t.crew}`; } $('dl').hidden = !qr; if (qr) { $('dl').href = qr; $('dl').download = `QR Dale Reggaeton - ${t.who}.png`; }
   form.hidden = true; $('small').hidden = true; $('done').hidden = false;
 }
 function ticket(t) {   // white card with the code and the name, so one screenshot says it all
