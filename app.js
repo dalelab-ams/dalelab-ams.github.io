@@ -54,7 +54,7 @@ if (over) { $('heroDate').textContent = 'New date soon'; $('heroLine').textConte
 })();
 
 /* ---------- guest list message ---------- */
-let people = 2, busy = false; const form = $('form'), nameI = $('name'), contactI = $('contact'), sendB = $('send');
+let people = 2, busy = false; const form = $('form'), nameI = $('name'), contactI = $('contact'), ccI = $('cc'), sendB = $('send');
 const crew = () => `${people} ${people === 1 ? 'person' : 'people'}`, text = () => `GUESTLIST\n${EVENT.dm}, ${nameI.value.trim()}, ${crew()}.`;
 function paint() { $('ppl').textContent = people; $('less').disabled = people === 1; }
 $('less').addEventListener('click', () => { people = Math.max(1, people - 1); paint(); });
@@ -68,15 +68,16 @@ function byDM(why) {   // the old way, also the safety net when the sheet cannot
 async function save() {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
   try {   // text/plain keeps it a simple request, which is what Apps Script accepts
-    const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: stop.signal, body: JSON.stringify({ event: EVENT.name, name: nameI.value.trim(), people, contact: contactI.value.trim(), news: form.news.checked, web: form.web.value }) });
+    const res = await fetch(LIST_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: stop.signal, body: JSON.stringify({ event: EVENT.name, name: nameI.value.trim(), people, contact: tel(), news: form.news.checked, web: form.web.value }) });
     const d = await res.json(); return d.ok === true || ['repetido', 'completa', 'cerrada'].includes(d.error) ? d : null;
   } catch { return null; } finally { clearTimeout(timer); }
 }
+const tel = () => { const v = contactI.value.trim(), d = v.replace(/\D/g, ''); return /^(\+|00)/.test(v) ? '+' + d.replace(/^00/, '') : ccI.value + d.replace(/^0+/, ''); };   // always +31612345678, ready for WhatsApp
 form.addEventListener('submit', async e => {
   e.preventDefault(); if (busy) return;
   const bad = (msg, f) => { $('nameErr').textContent = msg; f.focus(); };
   if (!nameI.value.trim()) return bad('Add your name so we can put you on the list.', nameI);
-  if (LIST_API && contactI.value.replace(/\W/g, '').length < 3) return bad('Add your Instagram or phone so we can reach you if something changes.', contactI);
+  if (LIST_API && contactI.value.replace(/\D/g, '').length < 6) return bad('Add your WhatsApp number. Your QR code is sent there.', contactI);
   $('nameErr').textContent = ''; $('dmNote').textContent = ''; $('msg').hidden = true;
   if (!LIST_API) { byDM(''); window.open('https://ig.me/m/dalereggaetoneu', '_blank', 'noopener'); return; }
   busy = true; sendB.disabled = true; sendB.textContent = 'Saving...';

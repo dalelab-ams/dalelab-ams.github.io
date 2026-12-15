@@ -138,3 +138,5 @@ form .btn{min-height:60px}
  form .btn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro.go .reel img,.intro.go .intro-logo,.hero-logo,.done>*{animation:none}.intro{transition:opacity .3s ease}.intro.out .intro-logo{transform:none}}
+
+.tel{display:flex;gap:8px}.tel select{flex:none;height:60px;padding:0 10px;font:inherit;font-size:17px;background:transparent;color:var(--white);border:2px solid #4a6280;border-radius:18px 8px 18px 8px}.tel select:focus{border-color:var(--volt);outline:none}.tel select option{background:#08070c}.tel input{min-width:0}
