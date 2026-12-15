@@ -85,7 +85,6 @@ form.addEventListener('submit', async e => {
   if (!ok) return byDM('We could not save it just now. ');
   if (!ok.ok) return bad({ repetido: 'That contact is already signed up. Lost your code? Send us a DM and we will send it again.', completa: 'The guest list is full. You can still buy a ticket.', cerrada: 'The guest list is closed. You can still buy a ticket.' }[ok.error], contactI);
   const t = { event: EVENT.name, who, crew: crew(), code: ok.code || '', ref: ok.ref || '' };
-  try { localStorage.setItem('dr-list', JSON.stringify(t)); } catch {}
   done(t); $('done').focus({ preventScroll: true }); $('done').scrollIntoView({ block: 'center' });
 });
 function done(t) {
@@ -106,7 +105,7 @@ function ticket(t) {   // white card with the code and the name, so one screensh
   x.textAlign = 'center'; x.font = '600 38px Kanit, sans-serif'; x.fillText(t.who, w / 2, w + 10, w - 60); x.font = '400 30px Kanit, sans-serif'; x.fillText(`${EVENT.dm}, ${t.crew}`, w / 2, w + 54, w - 60);
   return c.toDataURL();
 }
-if (LIST_API) try { const t = JSON.parse(localStorage.getItem('dr-list')); if (t && t.event === EVENT.name && t.who && t.ref) done(t); else localStorage.removeItem('dr-list'); } catch {}   // old saves with a QR from before approvals are dropped
+try { localStorage.removeItem('dr-list'); } catch {}   // every visit starts with a clean form; their code lives on their personal page
 $('again').addEventListener('click', () => { form.reset(); people = 2; paint(); $('done').hidden = true; form.hidden = false; $('small').hidden = false; nameI.focus(); });
 
 /* ---------- photos ---------- */
